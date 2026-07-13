@@ -13,7 +13,6 @@ from django.db.models import Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from .forms import *
 from .models import *
-
 # Create your views here.
 
 def log_out(request):
@@ -72,14 +71,18 @@ def post_list(request, tag_slug=None):
     if tag_slug:
         tag = get_object_or_404(Tag, slug=tag_slug)
         posts = Post.objects.filter(tags__in=[tag]).order_by('-created')
+
+    page = request.GET.get('page')
     paginator = Paginator(posts, 2)
     page_number = request.GET.get('page', 1)
     try:
         posts = paginator.page(page_number)
     except EmptyPage:
-        posts = paginator.page(paginator.num_pages)
-    except PageNotAnInteger:
-        posts = paginator.page(1)
+        posts = []
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return render(request, 'social/list_ajax.html', {'posts': posts})
+
     context = { 'posts': posts, 'tag': tag }
     return render(request, "social/list.html", context)
 
