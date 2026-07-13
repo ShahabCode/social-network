@@ -41,3 +41,14 @@
 {% empty %}
     <p>هنوز پستی ندارید.</p>
 {% endfor %}
+
+<h2>پست‌های سیو شده توسط شما</h2>
+<ul>
+    {% for post in saved_posts %}
+    <a href="{{ post.get_absolute_url }}">
+    	{{ post.description |truncatewords:20|linebreaks }}
+    </a>
+    Published at {{ post.created}} by {{ post.author}}
+        <br><br><hr>
+    {% endfor %}
+</ul>

@@ -22,8 +22,9 @@ def log_out(request):
 @login_required
 def profile(request):
     user = request.user
+    saved_posts = user.saved_posts.all()
     posts = Post.objects.filter(author=user)
-    return render(request, 'social/profile.html', {'posts': posts})
+    return render(request, 'social/profile.html', {'posts': posts, 'saved_posts': saved_posts})
 
 def register(request):
     if request.method == "POST":
@@ -219,3 +220,22 @@ def like_post(request):
             'error': 'Invalid post id',
         }
     return JsonResponse(response_data)
+
+
+@login_required
+@require_POST
+def save_post(request):
+    post_id = request.POST.get('post_id')
+    if post_id is not None:
+        post = Post.objects.get(id=post_id)
+        user = request.user
+
+        if user in post.saved_by.all():
+            post.saved_by.remove(user)
+            saved = False
+        else:
+            post.saved_by.add(user)
+            saved = True
+
+        return JsonResponse({'saved': saved})
+    return JsonResponse({'error': 'Invalid request'})

@@ -22,6 +22,7 @@ class Post(models.Model):
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
     likes = models.ManyToManyField(User, related_name="liked_posts", blank=True, null=True)
+    saved_by = models.ManyToManyField(User, related_name="saved_posts", blank=True, null=True)
     tags = TaggableManager()
 
     class Meta:
