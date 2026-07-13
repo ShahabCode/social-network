@@ -1,9 +1,11 @@
+from http.client import responses
+
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.db.models import Count
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from taggit.models import Tag
 from django.contrib.postgres.search import TrigramSimilarity
@@ -188,3 +190,29 @@ def user_profile(request, user_id):
     posts = Post.objects.filter(author=user)
     context = {'user': user, 'posts': posts}
     return render(request, 'social/user_profile.html', context)
+
+
+@login_required
+@require_POST
+def like_post(request):
+    post_id = request.POST.get('post_id')
+    if post_id is not None:
+        post = get_object_or_404(Post, id=post_id)
+        user = request.user
+
+        if user in post.likes.all():
+            post.likes.remove(user)
+            liked = False
+        else:
+            post.likes.add(user)
+            liked = True
+        post_Likes_count = post.likes.count()
+        response_data = {
+            'liked': liked,
+            'likes_count': post_Likes_count,
+        }
+    else:
+        response_data = {
+            'error': 'Invalid post id',
+        }
+    return JsonResponse(response_data)
