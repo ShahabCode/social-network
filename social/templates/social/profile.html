@@ -1,7 +1,13 @@
+{% load thumbnail %}
+{% load static %}
 <h2>پروفایل {{ request.user.get_full_name }}</h2>
 
 {% if request.user.photo %}
-    <img src="{{ request.user.photo.url }}" alt="عکس پروفایل" width="100">
+    <a href="{{ user.photo.url }}">
+        <img src="{% thumbnail user.photo 200x0 quality=80 %}">
+    </a>
+{% else %}
+    <img src="{% static 'images/profile/Avatar.png' %}" style="width: 200px">
 {% endif %}
 
 <p>نام کاربری: {{ request.user.username }}</p>
