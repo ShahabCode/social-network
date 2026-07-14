@@ -11,6 +11,7 @@ class User(AbstractUser):
     photo = models.ImageField(upload_to='account_images/', blank=True, null=True)
     job = models.CharField(max_length=250, verbose_name='شغل', blank=True, null=True)
     phone = models.CharField(max_length=11, blank=True, null=True)
+    following = models.ManyToManyField('self', through='Contact', related_name="followers", symmetrical=False, blank=True, null=True)
 
 
 class Post(models.Model):
@@ -75,3 +76,17 @@ class Image(models.Model):
 
     def __str__(self):
         return self.title if self.title else "None"
+
+
+class Contact(models.Model):
+    user_form = models.ForeignKey(User, related_name='rel_from_set', on_delete=models.CASCADE) # یوزری که داره فالو میکنه
+    user_to = models.ForeignKey(User, related_name='rel_to_set', on_delete=models.CASCADE) # یوزری که داره فالو میشه
+    # فیلد های اضافی
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['-created'])]
+        ordering = ['-created']
+
+    def __str__(self):
+        return f"{self.user_form} follows {self.user_to}"
