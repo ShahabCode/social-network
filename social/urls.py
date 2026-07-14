@@ -32,4 +32,5 @@ urlpatterns = [
     path('profile/delete_image/<image_id>', views.delete_image, name='delete_image'),
     path('like_post/', views.like_post, name='like_post'),
     path('save-post/', views.save_post, name='save_post'),
+    path('users/', views.user_list, name='user_list'),
 ]
