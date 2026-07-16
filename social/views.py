@@ -251,3 +251,27 @@ def user_list(request):
 def user_detail(request, username):
     user = get_object_or_404(User, username=username, is_active=True)
     return render(request, 'user/user_detail.html', {'user': user})
+
+
+@login_required
+@require_POST
+def user_follow(request):
+    user_id = request.POST.get('id')
+    if user_id is not None:
+        try:
+            user = User.objects.get(id=user_id)
+            if request.user in user.followers.all():
+                Contact.objects.filter(user_from=request.user, user_to=user).delete()
+                follow=False
+            else:
+                Contact.objects.get_or_create(user_from=request.user, user_to=user)
+                follow=True
+
+            following_count = user.following.count()
+            followers_count = user.followers.count()
+            return JsonResponse({'follow': follow, 'following': following_count, 'followers': followers_count})
+
+        except User.DoesNotExist:
+            return JsonResponse({'error': 'User not found'})
+
+    return JsonResponse({'error': 'Invalid request'})
