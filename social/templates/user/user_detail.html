@@ -1,0 +1,23 @@
+{% load thumbnail %}
+{% load static %}
+
+<p>{{ user.get_full_name }}</p>
+
+{% if user.photo %}
+     <a href="#">
+         <img src="{% thumbnail user.photo 200x0 quality=80 %}">
+     </a>
+{% else %}
+    <img src="{% static 'images/profile/Avatar.png' %}" style="width: 200px">
+{% endif %}
+
+<br>
+<button>Follow/Unfollow</button><br>
+<p>Bio: {{ user.bio }}</p>
+<p>Job: {{ user.job }}</p>
+<p>date_of_birth: {{ user.date_of_birth }}</p>
+
+{% with total_followers=user.followers.count total_followings=user.following.count %}
+    <p>{{ total_followers }} Follower{{ total_followers|pluralize }}</p>
+    <p>{{ total_followings }} Following{{ total_followings|pluralize }}</p>
+{% endwith %}

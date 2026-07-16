@@ -245,3 +245,9 @@ def user_list(request):
     users = User.objects.filter(is_active=True)
     context = {'users': users}
     return render(request, 'user/user_list.html', context)
+
+
+@login_required
+def user_detail(request, username):
+    user = get_object_or_404(User, username=username, is_active=True)
+    return render(request, 'user/user_detail.html', {'user': user})
