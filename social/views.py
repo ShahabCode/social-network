@@ -58,7 +58,7 @@ def ticket(request):
         if form.is_valid():
             cd = form.cleaned_data
             message = f"{cd['name']}\n{cd['email']}\n{cd['phone']}\n\n{cd['message']}"
-            send_mail(cd['subject'], message, 'pythonsabzlearn@gmail.com', ['shanixhunt@gmail.com'],
+            send_mail(cd['subject'], message, 'socialnetwork.shahab.dev@gmail.com', ['shanixhunt@gmail.com'],
                       fail_silently=False)
             send = True
     else:
