@@ -13,6 +13,7 @@ from django.db.models import Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from .forms import *
 from .models import *
+from django.contrib import messages
 # Create your views here.
 
 def log_out(request):
@@ -52,7 +53,6 @@ def edit_user(request):
 
 
 def ticket(request):
-    send = False
     if request.method == "POST":
         form = TicketForm(request.POST)
         if form.is_valid():
@@ -60,10 +60,10 @@ def ticket(request):
             message = f"{cd['name']}\n{cd['email']}\n{cd['phone']}\n\n{cd['message']}"
             send_mail(cd['subject'], message, 'socialnetwork.shahab.dev@gmail.com', ['shanixhunt@gmail.com'],
                       fail_silently=False)
-            send = True
+            messages.success(request, "ایمیل شما ارسال شد")
     else:
         form = TicketForm()
-    return render(request, "forms/ticket.html", {'forms': form, 'send': send})
+    return render(request, "forms/ticket.html", {'forms': form})
 
 
 def post_list(request, tag_slug=None):
