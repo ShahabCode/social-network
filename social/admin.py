@@ -20,12 +20,18 @@ class UserAdmin(UserAdmin):
     )
 
 
+def make_deactivation(modeladmin, request, queryset):
+    result = queryset.update(active=False)
+    modeladmin.message_user(request, f'{result} posts were deactivated')
+
+make_deactivation.short_description = 'رد محصول'
 @admin.register(Post)
 class PostAdmin(admin.ModelAdmin):
-    list_display = ['author', 'created']
+    list_display = ['author', 'created', 'description']
     ordering = ['created']
     search_fields = ['description']
     inlines = [ImageInline, CommentInline]
+    actions = [make_deactivation]
 
 
 @admin.register(Comment)
