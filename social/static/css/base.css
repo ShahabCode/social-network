@@ -1,0 +1,72 @@
+/* ------------------------------------------------------------------- */
+/* Bottom Navigation Bar */
+/* ------------------------------------------------------------------- */
+.nav-sec {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+}
+
+.nav-sec-inner {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 6px 0;
+}
+
+.nav-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 8px 4px;
+  color: #8a8a8a;
+  font-size: 12px;
+  text-align: center;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-icon-item em {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.nav-icon-item span {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.nav-icon-item:hover,
+.nav-icon-item:focus {
+  color: #2ecc9b;
+}
+
+.nav-icon-item.active {
+  color: #2ecc9b;
+}
+
+.nav-icon-item.active em {
+  transform: translateY(-2px);
+}
+
+.nav-icon-item.disabled {
+  color: #cccccc;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+@media only screen and (max-width: 480px) {
+  .nav-icon-item span {
+    font-size: 10px;
+  }
+  .nav-icon-item em {
+    font-size: 18px;
+  }
+}

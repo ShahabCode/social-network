@@ -19,12 +19,11 @@ from django.urls import path, include
 from django.conf.urls.static import static
 from django.conf import settings
 
-app_name = 'social-network'
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('social.urls', namespace='social')),
-    path("__debug__/", include("debug_toolbar.urls", namespace="debug_toolbar")),
+    path('chat', include('chat.urls', namespace='chat')),
+    path("__debug__/", include("debug_toolbar.urls")),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
