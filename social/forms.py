@@ -35,23 +35,23 @@ class UserEditForm(forms.ModelForm):
         fields = ['username','first_name', 'last_name', 'email', 'phone',
                   'date_of_birth', 'bio', 'job', 'photo']
 
-        def clean_phone(self):
-            phone = self.cleaned_data['phone']
-            if User.objects.exclude(id=self.instance.id).filter(phone=phone).exists():
-                raise forms.ValidationError("phone already exists!")
-            return phone
+    def clean_phone(self):
+        phone = self.cleaned_data['phone']
+        if User.objects.exclude(id=self.instance.id).filter(phone=phone).exists():
+            raise forms.ValidationError("phone already exists!")
+        return phone
 
-        def clean_username(self):
-            username = self.cleaned_data['username']
-            if User.objects.exclude(id=self.instance.id).filter(username=username).exists():
-                raise forms.ValidationError("username already exists!")
-            return username
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if User.objects.exclude(id=self.instance.id).filter(username=username).exists():
+            raise forms.ValidationError("username already exists!")
+        return username
 
-        def clean_email(self):
-            email = self.cleaned_data['email']
-            if User.objects.exclude(id=self.instance.id).filter(email=email).exists():
-                raise forms.ValidationError("email already exists!")
-            return email
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if User.objects.exclude(id=self.instance.id).filter(email=email).exists():
+            raise forms.ValidationError("email already exists!")
+        return email
 
 
 class TicketForm(forms.Form):
@@ -89,14 +89,12 @@ class SearchForm(forms.Form):
 
 
 class CommentForm(forms.ModelForm):
-    def clean_name(self):
-        name = self.cleaned_data['name']
-        if name:
-            if len(name) < 3:
-                raise forms.ValidationError("نام کوتاه است")
-            else:
-                return name
-
     class Meta:
         model = Comment
-        fields = ['name', 'body']
+        fields = ['body']
+        widgets={
+            'body': forms.TextInput(attrs={
+                'placeholder': 'کامنت بزارید...',
+                'class':'form-control input-sm'
+            }),
+        }
