@@ -16,6 +16,13 @@ class User(AbstractUser):
     # def get_absolute_url(self):
     #     return reverse('social:user_detail', args=[self.username])
 
+    def get_followers(self):
+        return [contact.user_from for contact in self.rel_to_set.all().order_by('-created')]
+
+    def get_followings(self):
+        return [contact.user_to for contact in self.rel_from_set.all().order_by('-created')]
+
+
 class Post(models.Model):
     # relations
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_posts', verbose_name="نویسنده")
@@ -27,6 +34,7 @@ class Post(models.Model):
     likes = models.ManyToManyField(User, related_name="liked_posts", blank=True)
     saved_by = models.ManyToManyField(User, related_name="saved_posts", blank=True)
     total_likes = models.PositiveIntegerField(default=0)
+    total_saves = models.PositiveIntegerField(default=0)
     active = models.BooleanField(default=True)
     tags = TaggableManager()
 
