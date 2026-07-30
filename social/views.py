@@ -82,23 +82,28 @@ def ticket(request):
 
 def post_list(request, tag_slug=None):
     posts = Post.objects.select_related('author').order_by('-total_likes')
+    latest_users = User.objects.filter(is_active=True).order_by('-date_joined')[:4]
     tag = None
     if tag_slug:
         tag = get_object_or_404(Tag, slug=tag_slug)
-        posts = Post.objects.filter(tags__in=[tag]).order_by('-created')
+        posts = Post.objects.filter(tags__in=[tag])
 
     page = request.GET.get('page')
-    paginator = Paginator(posts, 2)
-    page_number = request.GET.get('page', 1)
+    paginator = Paginator(posts, 3)
     try:
-        posts = paginator.page(page_number)
+        posts = paginator.page(page)
+    except PageNotAnInteger:
+        posts = paginator.page(1)
     except EmptyPage:
         posts = []
 
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
         return render(request, 'social/list_ajax.html', {'posts': posts})
-
-    context = { 'posts': posts, 'tag': tag }
+    context = {
+        'posts': posts,
+        'tag': tag,
+        'latest_users': latest_users,
+    }
     return render(request, "social/list.html", context)
 
 
@@ -274,12 +279,16 @@ def user_follow(request):
     if user_id is not None:
         try:
             user = User.objects.get(id=user_id)
+
+            if user == request.user:
+                return JsonResponse({'error': 'شما نمی‌توانید خودتان را دنبال کنید'}, status=400)
+
             if request.user in user.followers.all():
                 Contact.objects.filter(user_from=request.user, user_to=user).delete()
-                follow=False
+                follow = False
             else:
                 Contact.objects.get_or_create(user_from=request.user, user_to=user)
-                follow=True
+                follow = True
 
             following_count = user.following.count()
             followers_count = user.followers.count()
@@ -289,6 +298,7 @@ def user_follow(request):
             return JsonResponse({'error': 'User not found'})
 
     return JsonResponse({'error': 'Invalid request'})
+
 
 
 def contact(request, username, rel):
