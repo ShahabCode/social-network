@@ -20,12 +20,26 @@ def log_out(request):
     logout(request)
     return HttpResponse("شما خارج شدید")
 
-@login_required
+
 def profile(request):
-    user = User.objects.prefetch_related('followers', 'following').get(id=request.user.id)
-    saved_posts = user.saved_posts.all()
-    posts = Post.objects.filter(author=user)
-    return render(request, 'social/profile.html', {'posts': posts, 'saved_posts': saved_posts})
+    try:
+        user = User.objects.prefetch_related('followers', 'following').get(id=request.user.id)
+    except:
+        return redirect('social:login')
+    saved_posts = user.saved_posts.all()[:7]
+    my_posts = user.user_posts.all()[:8]
+    following = user.get_followings()
+    followers = user.get_followers()
+    conntext = {
+        'saved_posts': saved_posts,
+        'my_posts': my_posts,
+        'user': user,
+        'following': following,
+        'followers': followers,
+        'form': CommentForm()
+    }
+    return render(request, 'social/profile.html', conntext)
+
 
 def register(request):
     if request.method == "POST":
@@ -275,3 +289,12 @@ def user_follow(request):
             return JsonResponse({'error': 'User not found'})
 
     return JsonResponse({'error': 'Invalid request'})
+
+
+def contact(request, username, rel):
+    user = User.objects.get(username=username)
+    if rel == 'following':
+        users = user.get_followings()
+    else:
+        users = user.get_followers()
+    return render(request, 'user/user_detail.html', {'user': user})
