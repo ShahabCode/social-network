@@ -16,3 +16,9 @@ def post_deleted(sender, instance, **kwargs):
     message = f"Your Post Has Been Deleted (Id:{instance.id})"
     send_mail(subject, message, 'socialnetwork.shahab.dev@gmail.com', ['shanixhunt@gmail.com'],
               fail_silently=False)
+
+
+@receiver(m2m_changed, sender=Post.saved_by.through)
+def users_save_changed(sender, instance, **kwargs):
+    instance.total_saves = instance.saved_by.count()
+    instance.save()
