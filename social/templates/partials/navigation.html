@@ -1,27 +1,33 @@
-<!-- ==============================================
- Navbar Second Section
- =============================================== -->
-<section class="nav-sec">
-   <div class="nav-sec-inner">
-      <a class="nav-icon-item active" href="{% url 'social:post_list' %}">
-         <em class="fa fa-home"></em>
-         <span>خانه</span>
-      </a>
-      <a class="nav-icon-item disabled" href="#" title="به‌زودی">
-         <em class="fa fa-list-ul"></em>
-         <span>پیام</span>
-      </a>
-      <a class="nav-icon-item" href="{% url 'social:create_post' %}">
-         <em class="fab fa-instagram"></em>
-         <span>ایجاد پست</span>
-      </a>
-      <a class="nav-icon-item" href="{% url 'social:user_list' %}">
-         <em class="fa fa-align-left"></em>
-         <span>کاربران</span>
-      </a>
-      <a class="nav-icon-item" href="{% url 'social:profile' %}">
-         <em class="fa fa-user"></em>
-         <span>پروفایل</span>
-      </a>
-   </div>
-</section>
+{% if request.user.is_authenticated %}
+{% with url_name=request.resolver_match.url_name %}
+<nav class="bottom-nav d-lg-none fixed-bottom bg-white border-top" aria-label="منوی اصلی">
+    <div class="d-flex justify-content-around align-items-center">
+
+        <a href="{% url 'social:post_list' %}" class="{% if url_name == 'post_list' or url_name == 'post_list_by_tag' %}active{% endif %}">
+            <i class="bi bi-house-door"></i>
+            <span>خانه</span>
+        </a>
+
+        <a href="{% url 'social:user_list' %}" class="{% if url_name == 'user_list' %}active{% endif %}">
+            <i class="bi bi-people"></i>
+            <span>کاربران</span>
+        </a>
+
+        <a href="{% url 'social:create_post' %}" class="create-btn" aria-label="پست جدید">
+            <span class="create-circle"><i class="bi bi-plus-lg"></i></span>
+        </a>
+
+        <span class="disabled" title="به‌زودی">
+            <i class="bi bi-chat-dots"></i>
+            <span>پیام</span>
+        </span>
+
+        <a href="{% url 'social:profile' %}" class="{% if url_name == 'profile' %}active{% endif %}">
+            <i class="bi bi-person"></i>
+            <span>پروفایل</span>
+        </a>
+
+    </div>
+</nav>
+{% endwith %}
+{% endif %}

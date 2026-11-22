@@ -1,72 +1,208 @@
-/* ------------------------------------------------------------------- */
-/* Bottom Navigation Bar */
-/* ------------------------------------------------------------------- */
-.nav-sec {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #ffffff;
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
-  z-index: 1000;
+/* ==========================================================
+   Social Network - base.css (Bootstrap 5.3 RTL)
+   همان استاندارد فروشگاه: Vazirmatn + Bootstrap Icons + پالت ایندیگو
+   ========================================================== */
+
+@font-face {
+    font-family: 'Vazirmatn';
+    src: url('../fonts/Vazirmatn-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
 }
 
-.nav-sec-inner {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 6px 0;
+:root {
+    --social-primary: #4f46e5;
+    --social-primary-dark: #4338ca;
+    --social-primary-active: #3730a3;
+    --social-accent: #e11d48;
+    --social-bg: #f6f7fb;
+    --social-text: #1f2937;
+    --social-dark: #111827;
+
+    --bs-body-font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+    --bs-body-bg: var(--social-bg);
+    --bs-body-color: var(--social-text);
+    --bs-primary: #4f46e5;
+    --bs-primary-rgb: 79, 70, 229;
+    --bs-link-color: #4f46e5;
+    --bs-link-color-rgb: 79, 70, 229;
+    --bs-link-hover-color: #4338ca;
+    --bs-link-hover-color-rgb: 67, 56, 202;
+    --bs-border-radius: .6rem;
 }
 
-.nav-icon-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  padding: 8px 4px;
-  color: #8a8a8a;
-  font-size: 12px;
-  text-align: center;
-  transition: color 0.2s ease, transform 0.2s ease;
+body {
+    line-height: 1.8;
 }
 
-.nav-icon-item em {
-  font-size: 20px;
-  margin-bottom: 4px;
+/* ---------- Buttons ---------- */
+.btn-primary {
+    --bs-btn-bg: var(--social-primary);
+    --bs-btn-border-color: var(--social-primary);
+    --bs-btn-hover-bg: var(--social-primary-dark);
+    --bs-btn-hover-border-color: var(--social-primary-dark);
+    --bs-btn-active-bg: var(--social-primary-active);
+    --bs-btn-active-border-color: var(--social-primary-active);
+    --bs-btn-disabled-bg: var(--social-primary);
+    --bs-btn-disabled-border-color: var(--social-primary);
 }
 
-.nav-icon-item span {
-  font-size: 11px;
-  line-height: 1;
+.btn-outline-primary {
+    --bs-btn-color: var(--social-primary);
+    --bs-btn-border-color: var(--social-primary);
+    --bs-btn-hover-bg: var(--social-primary);
+    --bs-btn-hover-border-color: var(--social-primary);
+    --bs-btn-active-bg: var(--social-primary-dark);
+    --bs-btn-active-border-color: var(--social-primary-dark);
+    --bs-btn-disabled-color: var(--social-primary);
+    --bs-btn-disabled-border-color: var(--social-primary);
 }
 
-.nav-icon-item:hover,
-.nav-icon-item:focus {
-  color: #2ecc9b;
+/* ---------- Forms ---------- */
+.form-control:focus,
+.form-select:focus {
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 .25rem rgba(79, 70, 229, .15);
 }
 
-.nav-icon-item.active {
-  color: #2ecc9b;
+/* ---------- Cards ---------- */
+.card {
+    border-radius: .6rem;
 }
 
-.nav-icon-item.active em {
-  transform: translateY(-2px);
+/* ---------- Avatars ---------- */
+.avatar {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+    background: #e5e7eb;
+}
+.avatar-sm { width: 32px; height: 32px; }
+.avatar-lg { width: 96px; height: 96px; }
+.avatar-xl { width: 150px; height: 150px; }
+
+/* حلقه‌ی گرادیانی دور آواتار (مثل استوری) */
+.avatar-ring {
+    display: inline-block;
+    padding: 2px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #f59e0b, #e11d48, #4f46e5);
+}
+.avatar-ring .avatar {
+    border: 2px solid #fff;
 }
 
-.nav-icon-item.disabled {
-  color: #cccccc;
-  cursor: not-allowed;
-  pointer-events: none;
+/* ---------- Header ---------- */
+.nav-search {
+    order: 3;
+    flex: 1 1 100%;
+}
+.nav-actions {
+    order: 2;
+    margin-inline-start: auto;
+}
+.search-icon {
+    position: absolute;
+    inset-inline-start: .9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+}
+.search-input {
+    padding-inline-start: 2.5rem;
+    background: var(--social-bg);
+    border-color: transparent;
+}
+.search-input:focus {
+    background: #fff;
 }
 
-@media only screen and (max-width: 480px) {
-  .nav-icon-item span {
-    font-size: 10px;
-  }
-  .nav-icon-item em {
-    font-size: 18px;
-  }
+@media (min-width: 768px) {
+    .nav-search {
+        order: 2;
+        flex: 0 1 360px;
+        margin-inline: auto;
+    }
+    .nav-actions {
+        order: 3;
+        margin-inline-start: 0;
+    }
+}
+
+.nav-link-icon {
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: .75rem;
+    color: #4b5563;
+    font-size: 1.35rem;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.nav-link-icon:hover {
+    background: var(--social-bg);
+    color: var(--social-primary);
+}
+.nav-link-icon.active {
+    background: rgba(79, 70, 229, .1);
+    color: var(--social-primary);
+}
+.nav-link-icon.disabled {
+    opacity: .4;
+    pointer-events: none;
+}
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav {
+    z-index: 1030;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav a,
+.bottom-nav > div > span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: .4rem 0;
+    font-size: .7rem;
+    color: #6b7280;
+    text-decoration: none;
+}
+.bottom-nav i {
+    font-size: 1.4rem;
+    line-height: 1.2;
+}
+.bottom-nav a.active {
+    color: var(--social-primary);
+}
+.bottom-nav .disabled {
+    opacity: .4;
+}
+.bottom-nav .create-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-top: -14px;
+    border-radius: 50%;
+    background: var(--social-primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, .4);
+}
+.bottom-nav .create-circle i {
+    font-size: 1.5rem;
+}
+
+@media (max-width: 991.98px) {
+    body {
+        padding-bottom: 68px;
+    }
+    .social-toasts {
+        margin-bottom: 68px;
+    }
 }
