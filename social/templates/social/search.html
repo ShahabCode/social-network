@@ -1,21 +1,32 @@
-{% if query %}
-<div class="mb-4 text-center">
-        <h2 class="h1 m-0"> نتایج جستجو برای {{ query }}</h2>
-        <h2 class="h2 m-0">{{ results.count }} نتیجه </h2>
-      </div>
-    {% endif %}
-    <br>
-    {% for post in results %}
-<div class="container" data-sticky-container>
-    <div class="card mb-4">
-        <div class="row">
-            <div class="col-md-7 mt-3 mt-md-0">
-                <h4><a href="{{post.get_absolute_url}}" class="btn-link stretched-link text-reset"><i class="fas fa-circle me-2 small fw-bold"></i>{{ post.description}}</a></h4>
-{#                <p>{{ post.description | truncatewords:20 }} </p>#}
-            </div>
+{% extends 'parent/base.html' %}
+{% load social_extras %}
+{% block title %}جستجو{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        {% if query %}
+        <h1 class="h5 mb-1">نتایج جستجو برای «{{ query }}»</h1>
+        <p class="text-muted small mb-4">{{ results|length|fa_num }} نتیجه</p>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-search display-4 text-muted"></i>
+            <p class="mt-3 mb-0">عبارت مورد نظرتان را در نوار بالا جستجو کنید.</p>
         </div>
+        {% endif %}
+
+        {% for post in results %}
+            {% include 'partials/post_card.html' %}
+        {% empty %}
+            {% if query %}
+            <div class="empty-state">
+                <i class="bi bi-emoji-frown display-4 text-muted"></i>
+                <p class="mt-3 mb-0">هیچ نتیجه‌ای یافت نشد.</p>
+            </div>
+            {% endif %}
+        {% endfor %}
+
     </div>
 </div>
-    {% empty %}
-        <p>هیچ نتیجه ای یافت نشد </p>
-    {% endfor %}
+{% endblock %}

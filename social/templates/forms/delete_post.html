@@ -1,12 +1,14 @@
-<div class="centered mb-4 text-center">
-    <h2 class="h1 m-0"> آیا از حذف پست ({{ post.description }})  مطمعن هستید؟ </h2>
-      <br>
-  		<a href="{% url 'social:profile' %}" class="btn btn-dark mb-0"> برگشت به صفحه پروفایل</a>
-</div>
-    <br>
-<form method="post">
+{% extends 'parent/auth.html' %}
+{% block title %}حذف پست{% endblock %}
+{% block auth_icon %}bi-trash{% endblock %}
+{% block auth_heading %}حذف پست{% endblock %}
+{% block auth_sub %}آیا از حذف این پست مطمئن هستید؟{% endblock %}
+
+{% block auth_body %}
+<blockquote class="bg-light rounded-3 p-3 small mb-4">{{ post.description|truncatechars:150 }}</blockquote>
+<form method="post" class="d-flex gap-2">
     {% csrf_token %}
-    <div class="centered mb-4 text-center">
-        <button class="btn btn-primary center" type="submit">حذف</button>
-    </div>
+    <button class="btn btn-danger flex-grow-1" type="submit">بله، حذف شود</button>
+    <a class="btn btn-outline-secondary flex-grow-1" href="{% url 'social:profile' %}">انصراف</a>
 </form>
+{% endblock %}

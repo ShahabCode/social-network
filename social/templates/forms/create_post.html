@@ -1,44 +1,78 @@
 {% extends 'parent/base.html' %}
-{% load thumbnail %}
-{% load static %}
-{% block title %} profile {% endblock %}
+{% load social_extras %}
+{% block title %}{% if post %}ویرایش پست{% else %}پست جدید{% endif %}{% endblock %}
 
 {% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">{% if post %}ویرایش پست{% else %}پست جدید{% endif %}</h1>
 
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
 
-<section class="upload text-right">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="box " >
-                    <form method="post" enctype="multipart/form-data" >
-                        {% csrf_token %}
-						{{ form.as_p }}
-                    <div class="box-footer clearfix">
-                        <button class="kafe-btn kafe-btn-mint-small"><i class="fa fa-camera"></i> بارگذاری </button>
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
                     </div>
-                    </form>
+                    {% endif %}
 
-                </div>
+                    {% include 'partials/form_field.html' with field=form.description label="توضیحات" %}
+                    {% include 'partials/form_field.html' with field=form.tags label="تگ‌ها" help="تگ‌ها را با ویرگول جدا کنید. مثال: سفر, طبیعت" %}
 
+                    {% if post %}
+                    {% with imgs=post.images.all|with_files %}
+                    {% if imgs %}
+                    <div class="mb-3">
+                        <label class="form-label">تصاویر فعلی</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for img in imgs %}
+                            <div class="thumb-box">
+                                <img src="{{ img.image_file.url }}" alt="">
+                                <a href="{% url 'social:delete_image' img.id %}" class="btn btn-danger btn-sm thumb-del" title="حذف تصویر"><i class="bi bi-x-lg"></i></a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            {% include 'partials/form_field.html' with field=form.image1 label="تصویر اول" %}
+                            <img id="preview-image1" class="img-fluid rounded mb-3 d-none preview-img" alt="">
+                        </div>
+                        <div class="col-sm-6">
+                            {% include 'partials/form_field.html' with field=form.image2 label="تصویر دوم" %}
+                            <img id="preview-image2" class="img-fluid rounded mb-3 d-none preview-img" alt="">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-primary px-4" type="submit">{% if post %}ذخیره تغییرات{% else %}انتشار{% endif %}</button>
+                        <a class="btn btn-outline-secondary" href="{% url 'social:profile' %}">انصراف</a>
+                    </div>
+                </form>
             </div>
         </div>
-
     </div>
-    <!--/ container -->
-</section>
+</div>
+{% endblock %}
 
-    	<script src="{% static 'js/jquery.min.js' %}"></script>
-	<script src="{% static 'js/bootstrap.min.js' %}"></script>
-	<script src="{% static 'js/base.js' %}"></script>
-	<script src="{% static 'plugins/slimscroll/jquery.slimscroll.js' %}"></script>
-	<script>
-	$('#Slim,#Slim2').slimScroll({
-	        height:"auto",
-			position: 'right',
-			railVisible: true,
-			alwaysVisible: true,
-			size:"8px",
-		});
-	</script>
+{% block scripts %}
+<script>
+['image1', 'image2'].forEach(function (name) {
+    var input = document.getElementById('id_' + name);
+    var preview = document.getElementById('preview-' + name);
+    if (!input || !preview) return;
+    input.addEventListener('change', function () {
+        var file = input.files[0];
+        if (!file) { preview.classList.add('d-none'); return; }
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('d-none');
+    });
+});
+</script>
 {% endblock %}

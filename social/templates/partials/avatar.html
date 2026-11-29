@@ -1,0 +1,1 @@
+{% load static %}{% if u.photo %}<img src="{{ u.photo.url }}" class="avatar {{ size }}" alt="">{% else %}<img src="{% static 'images/profile/Avatar.png' %}" class="avatar {{ size }}" alt="">{% endif %}

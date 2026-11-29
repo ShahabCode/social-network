@@ -1,0 +1,32 @@
+{% load social_extras %}
+{% with imgs=post.images.all|with_files %}
+{% if imgs|length > 1 %}
+<div id="carousel-{{ post.id }}" class="carousel slide">
+    <div class="carousel-inner">
+        {% for img in imgs %}
+        <div class="carousel-item{% if forloop.first %} active{% endif %}">
+            <a href="{{ post.get_absolute_url }}" class="d-block">
+                <img src="{{ img.image_file.url }}" class="post-media" alt="" loading="lazy">
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ post.id }}" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">قبلی</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carousel-{{ post.id }}" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">بعدی</span>
+    </button>
+</div>
+{% elif imgs %}
+<a href="{{ post.get_absolute_url }}" class="d-block">
+    <img src="{{ imgs.0.image_file.url }}" class="post-media" alt="" loading="lazy">
+</a>
+{% else %}
+<a href="{{ post.get_absolute_url }}" class="post-media post-media-empty d-flex align-items-center justify-content-center text-muted">
+    <i class="bi bi-image fs-1"></i>
+</a>
+{% endif %}
+{% endwith %}

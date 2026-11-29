@@ -1,14 +1,20 @@
-{% if comment %}
-      <div class="centered mb-4 text-center">
-        <h2 class="h1 m-0">کامنت شما ثبت شد.</h2>
-          <br>
-      <a href="{{ post.get_absolute_url }}" class="btn btn-dark mb-0"> بازگشت به پست</a>
-      </div>
+{% extends 'parent/auth.html' %}
+{% block title %}کامنت{% endblock %}
 
-    {% else %}
-    <form method="post">
+{% block auth_icon %}{% if comment %}bi-check-lg{% else %}bi-chat-dots{% endif %}{% endblock %}
+{% block auth_heading %}{% if comment %}کامنت شما ثبت شد{% else %}ثبت کامنت{% endif %}{% endblock %}
+
+{% block auth_body %}
+{% if comment %}
+<a href="{{ post.get_absolute_url }}" class="btn btn-primary w-100">بازگشت به پست</a>
+{% else %}
+<form method="post" action="{% url 'social:post_comment' post.id %}">
     {% csrf_token %}
-    {{ form.as_p }}
-    <input type="submit" value="افزودن کامنت">
-    </form>
+    {% include 'partials/form_field.html' with field=form.body label="متن کامنت" %}
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary flex-grow-1" type="submit">ثبت</button>
+        <a class="btn btn-outline-secondary" href="{{ post.get_absolute_url }}">بازگشت</a>
+    </div>
+</form>
 {% endif %}
+{% endblock %}
