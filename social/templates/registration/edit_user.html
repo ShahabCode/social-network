@@ -1,36 +1,50 @@
 {% extends 'parent/base.html' %}
-{% block title %} edit user {% endblock %}
-{% load static %}
+{% block title %}ویرایش پروفایل{% endblock %}
+
 {% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">ویرایش پروفایل</h1>
 
- <section class="login bigsection">
-  <div class="container">
-   <div class="banner-content">
-      <form method="post" class="form-signin" enctype="multipart/form-data">
-           <div class="form-group">
-            {% csrf_token %}
-            {{ user_form.as_p }}
-           </div>
-           <button class="kafe-btn kafe-btn-mint btn-block" type="submit">ذخیره تغییرات</button>
-           <br/>
-      </form>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
 
-   </div><!--/. banner-content -->
-  </div><!-- /.container -->
- </section>
+                    {% if user_form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">
+                        {% for error in user_form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
 
-    	<script src="{% static 'js/jquery.min.js' %}"></script>
-	<script src="{% static 'js/bootstrap.min.js' %}"></script>
-	<script src="{% static 'js/base.js' %}"></script>
-	<script src="{% static 'plugins/slimscroll/jquery.slimscroll.js' %}"></script>
-	<script>
-	$('#Slim,#Slim2').slimScroll({
-	        height:"auto",
-			position: 'right',
-			railVisible: true,
-			alwaysVisible: true,
-			size:"8px",
-		});
-	</script>
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        {% include 'partials/avatar.html' with u=request.user size='avatar-lg' %}
+                        <div class="flex-grow-1">
+                            {% include 'partials/form_field.html' with field=user_form.photo label="عکس پروفایل" wrapper="mb-0" %}
+                        </div>
+                    </div>
 
+                    <div class="row g-3">
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=user_form.username label="نام کاربری" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=user_form.email label="ایمیل" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=user_form.first_name label="نام" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=user_form.last_name label="نام خانوادگی" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=user_form.phone label="شماره تلفن" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=user_form.date_of_birth label="تاریخ تولد" help="مثال: 2000-01-31" wrapper="mb-0" %}</div>
+                        <div class="col-12">{% include 'partials/form_field.html' with field=user_form.job label="شغل" wrapper="mb-0" %}</div>
+                        <div class="col-12">{% include 'partials/form_field.html' with field=user_form.bio label="بایو" wrapper="mb-0" %}</div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                        <button class="btn btn-primary px-4" type="submit">ذخیره تغییرات</button>
+                        <a class="btn btn-outline-secondary" href="{% url 'social:profile' %}">انصراف</a>
+                        <a class="ms-auto small text-decoration-none" href="{% url 'social:password_change' %}">
+                            <i class="bi bi-key me-1"></i>تغییر رمز عبور
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

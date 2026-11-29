@@ -1,26 +1,29 @@
-{% extends 'parent/base.html' %}
-{% block title %} login {% endblock %}
-{% load static %}
-{% block content %}
+{% extends 'parent/auth.html' %}
+{% block title %}ورود{% endblock %}
+{% block auth_icon %}bi-box-arrow-in-left{% endblock %}
+{% block auth_heading %}ورود به حساب{% endblock %}
+{% block auth_sub %}با نام کاربری یا شماره تلفن وارد شوید{% endblock %}
 
- <section class="login">
-  <div class="container">
-   <div class="banner-content">
+{% block auth_body %}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
 
-      <form method="post" class="form-signin">
-           <h3 class="form-signin-heading"> شماره تلفن و پسورد را وارد کنید </h3>
-           <div class="form-group">
-            {% csrf_token %}
-            {{ form.as_p }}
-           </div>
-           <button class="kafe-btn kafe-btn-mint btn-block" type="hidden" name="next", value="{{ next }}">وارد شوید</button>
-           <br/>
-           <a class="btn btn-dark " href="{% url 'social:register' %}" role="button">هنوز حساب کاربری ندارید؟ اینجا ثبت نام کنید.</a>
-           <a class="btn btn-dark " href="{% url 'social:password_reset' %}" role="button">پسورد خود را فراموش کرده اید؟</a>
-      </form>
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2 small">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
 
-   </div><!--/. banner-content -->
-  </div><!-- /.container -->
- </section>
+    {% include 'partials/form_field.html' with field=form.username label="نام کاربری یا شماره تلفن" %}
+    {% include 'partials/form_field.html' with field=form.password label="رمز عبور" %}
 
+    <button class="btn btn-primary btn-lg w-100" type="submit">ورود</button>
+</form>
+{% endblock %}
+
+{% block auth_footer %}
+<a href="{% url 'social:register' %}" class="text-decoration-none">حساب کاربری ندارید؟ ثبت‌نام کنید</a>
+<span class="text-muted mx-2">|</span>
+<a href="{% url 'social:password_reset' %}" class="text-decoration-none">فراموشی رمز عبور</a>
 {% endblock %}

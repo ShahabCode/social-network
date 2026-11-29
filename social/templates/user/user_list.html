@@ -1,125 +1,41 @@
 {% extends 'parent/base.html' %}
-{% load thumbnail %}
-{% load static %}
-{% block title %} users list {% endblock %}
+{% load social_extras %}
+{% block title %}کاربران{% endblock %}
 
 {% block content %}
+<h1 class="h4 mb-3">کاربران</h1>
 
-     <section class="followers">
-      <div class="container-fluid">
-       <div class="row">
+<div class="row g-3">
+    {% for u in users %}
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 text-center user-card">
+            <div class="card-body">
+                <a href="{% url 'social:user_detail' u.username %}" class="avatar-ring">
+                    {% include 'partials/avatar.html' with u=u size='avatar-lg' %}
+                </a>
+                <h2 class="h6 mt-3 mb-0">{{ u.get_full_name|default:u.username }}</h2>
+                <div class="small text-muted">@{{ u.username }}</div>
 
-        <div class="col-lg-8 col-lg-offset-2">
+                <div class="d-flex justify-content-center gap-4 my-3 small">
+                    <div><strong data-followers-count="{{ u.id }}">{{ u.followers.count|fa_num }}</strong> دنبال‌کننده</div>
+                    <div><strong data-following-count="{{ u.id }}">{{ u.following.count|fa_num }}</strong> دنبال‌شونده</div>
+                </div>
 
-         <div class="followers-box full-width">
-          <div class="followers-list">
-                {% for user in users %}
-                <div class="followers-body">
-                    <a href="{% url 'social:user_detail' user.username %}">
-                        <img class="img-responsive img-circle" src="{{ user.photo.url }}" alt="">
-                    </a>
-              <div class="name-box">
-               <h4>{{ user.get_full_name}}</h4>
-               <span>{{ user.username }}</span>
-               <div class="followers-base">
-                   <ul class="list-group">
-                    <li class="list-group-item full-width">
-                 <div class="pull-right" style="margin-left: 20px;">
-                         {% for follower in user.followers.all|slice:"0:4" %}
-                          <img src="{{ follower.photo.url}}" alt="" class="img-circle
-                      </a> max-w-40 ">
-                         {% endfor %}
-                     <a href="{% url 'social:user_contact' user.username 'followers' %}">
-                  <button class="btn btn-add-gray">
-                              <i class="fa fa-plus"></i>
-                  </button>
-                     </a>
-                  <span> {{ user.followers.count}} دنبال کننده </span>
-                 </div><!--/ pull-left -->
-                </li>
-                    <li class="list-group-item full-width">
-                 <div class="pull-right">
-                         {% for following in user.following.all|slice:"0:4" %}
-                  <img src="{{ following.photo.url }}" alt="" class="img-circle max-w-40 ">
-                   {% endfor %}
-                  <a href="{% url 'social:user_contact' user.username 'following' %}">
-                  <button class="btn btn-add-gray">
-                              <i class="fa fa-plus"></i>
-                  </button>
-                     </a>
-                  <span> {{ user.following.count}} نفر را دنبال می کند</span>
-                 </div><!--/ pull-right -->
-                    </li><!--/ list-group-item -->
-                   </ul>
-               </div><!--/ followers-base -->
-               </div><!--/ name-box -->
-              {% if user != request.user %}
-              <span>
-                  <a href="#" class="kafe-btn kafe-btn-mint-small follow-btn" data-id="{{ user.id }}">
-                      {% if request.user in user.followers.all %}
-                          لغو دنبال کردن
-                      {% else %}
-                          دنبال کردن
-                      {% endif %}
-                  </a>
-              </span>
-              {% endif %}
-             </div><!--/ followers-body -->
-                {% endfor %}
-
-          </div><!--suggestions-list end-->
-       </div>
-
-       </div>
-
-       </div><!--/ row-->
-      </div><!--/ container -->
-     </section><!--/ profile -->
-
-     <!-- ==============================================
-     Scripts
-     =============================================== -->
-    <script src="{% static 'js/jquery.min.js' %}"></script>
-    <script src="{% static 'js/bootstrap.min.js' %}"></script>
-    <script src="{% static 'js/base.js' %}"></script>
-    <script src="{% static 'plugins/slimscroll/jquery.slimscroll.js' %}"></script>
-    <script>
-    $('#Slim,#Slim2').slimScroll({
-            height:"auto",
-          position: 'right',
-          railVisible: true,
-          alwaysVisible: true,
-          size:"8px",
-       });
-    </script>
-
-    <script>
-    $(document).ready(function() {
-        $('.follow-btn').click(function(e) {
-            e.preventDefault();
-            var button = $(this);
-            var userId = button.data('id');
-
-            $.ajax({
-                type: 'POST',
-                url: "{% url 'social:user_follow' %}",
-                data: {
-                    'id': userId,
-                    'csrfmiddlewaretoken': '{{ csrf_token }}'
-                },
-                success: function(data) {
-                    if (data.follow) {
-                        button.text('لغو دنبال کردن');
-                    } else {
-                        button.text('دنبال کردن');
-                    }
-                },
-                error: function(error) {
-                    console.log("خطا در ارسال درخواست دنبال کردن: " + error);
-                }
-            });
-        });
-    });
-    </script>
-
+                {% if u == request.user %}
+                <a class="btn btn-outline-primary btn-sm px-4" href="{% url 'social:profile' %}">پروفایل من</a>
+                {% else %}
+                {% with is_following=u|is_followed_by:request.user %}
+                <button type="button" class="btn btn-sm px-4 {% if is_following %}btn-outline-secondary{% else %}btn-primary{% endif %}"
+                        data-follow data-url="{% url 'social:user_follow' %}" data-user-id="{{ u.id }}">
+                    <span data-follow-label>{% if is_following %}لغو دنبال کردن{% else %}دنبال کردن{% endif %}</span>
+                </button>
+                {% endwith %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="empty-state">کاربری پیدا نشد.</div></div>
+    {% endfor %}
+</div>
 {% endblock %}

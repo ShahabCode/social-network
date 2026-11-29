@@ -1,0 +1,22 @@
+{% load social_extras %}
+<div class="post-tile">
+    <a href="{{ post.get_absolute_url }}" class="tile-link">
+        {% with cover=post.images.all|with_files|first %}
+            {% if cover %}
+            <img src="{{ cover.image_file.url }}" alt="" loading="lazy">
+            {% else %}
+            <div class="tile-text">{{ post.description|truncatechars:80 }}</div>
+            {% endif %}
+        {% endwith %}
+        <div class="tile-overlay">
+            <span><i class="bi bi-heart-fill"></i> {{ post.total_likes|fa_num }}</span>
+            <span><i class="bi bi-chat-fill"></i> {{ post.comments.count|fa_num }}</span>
+        </div>
+    </a>
+    {% if manage %}
+    <div class="tile-actions">
+        <a class="btn btn-light btn-sm" href="{% url 'social:edit_post' post.id %}" title="ویرایش"><i class="bi bi-pencil"></i></a>
+        <a class="btn btn-light btn-sm text-danger" href="{% url 'social:delete_post' post.id %}" title="حذف"><i class="bi bi-trash"></i></a>
+    </div>
+    {% endif %}
+</div>

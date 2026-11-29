@@ -1,0 +1,62 @@
+{% load social_extras %}
+{% with liked=post|is_liked_by:request.user saved=post|is_saved_by:request.user %}
+<article class="card post-card border-0 shadow-sm mb-4">
+
+    <div class="card-body d-flex align-items-center gap-2 pb-2">
+        <a href="{% url 'social:user_detail' post.author.username %}" class="avatar-ring">
+            {% include 'partials/avatar.html' with u=post.author size='avatar' %}
+        </a>
+        <div class="lh-sm flex-grow-1">
+            <a href="{% url 'social:user_detail' post.author.username %}" class="fw-semibold text-body text-decoration-none">
+                {{ post.author.get_full_name|default:post.author.username }}
+            </a>
+            <div class="small text-muted">{{ post.created|date:"Y/m/d H:i"|fa_num }}</div>
+        </div>
+    </div>
+
+    {% include 'partials/post_media.html' %}
+
+    <div class="card-body pt-2">
+        <div class="d-flex align-items-center gap-1 mb-2">
+
+            {% if request.user.is_authenticated %}
+            <button type="button" class="btn-action" data-like
+                    data-url="{% url 'social:like_post' %}" data-post-id="{{ post.id }}"
+                    aria-pressed="{% if liked %}true{% else %}false{% endif %}" aria-label="پسندیدن">
+                <i class="bi {% if liked %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                <span data-like-count>{{ post.total_likes|fa_num }}</span>
+            </button>
+            {% else %}
+            <a class="btn-action" href="{% url 'social:login' %}?next={{ request.path }}" aria-label="پسندیدن">
+                <i class="bi bi-heart"></i><span>{{ post.total_likes|fa_num }}</span>
+            </a>
+            {% endif %}
+
+            <a class="btn-action" href="{{ post.get_absolute_url }}#comments" aria-label="کامنت‌ها">
+                <i class="bi bi-chat"></i><span>{{ post.comments.count|fa_num }}</span>
+            </a>
+
+            {% if request.user.is_authenticated %}
+            <button type="button" class="btn-action ms-auto" data-save
+                    data-url="{% url 'social:save_post' %}" data-post-id="{{ post.id }}"
+                    aria-pressed="{% if saved %}true{% else %}false{% endif %}" aria-label="ذخیره">
+                <i class="bi {% if saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+            </button>
+            {% else %}
+            <a class="btn-action ms-auto" href="{% url 'social:login' %}?next={{ request.path }}" aria-label="ذخیره">
+                <i class="bi bi-bookmark"></i>
+            </a>
+            {% endif %}
+        </div>
+
+        <p class="mb-2">{{ post.description|truncatechars:220|linebreaksbr }}</p>
+
+        <div class="d-flex flex-wrap gap-1">
+            {% for t in post.tags.all %}
+            <a class="tag-pill" href="{% url 'social:post_list_by_tag' t.slug %}">#{{ t.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+</article>
+{% endwith %}

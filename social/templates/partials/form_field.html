@@ -1,0 +1,13 @@
+{% load social_extras %}
+<div class="{{ wrapper|default:'mb-3' }}">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+    {{ field|bs_field }}
+    {% if help %}
+        <div class="form-text">{{ help }}</div>
+    {% elif show_help and field.help_text %}
+        <div class="form-text">{{ field.help_text|safe }}</div>
+    {% endif %}
+    {% for error in field.errors %}
+        <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+</div>

@@ -1,61 +1,32 @@
-<style>
-    .messages .success {
-        color: #000000;
-        background-color: #16A085;
-    }
-    .messages .error {
-        color: #000000;
-        background-color: #b91010;
-    }
-    .messages .info {
-        color: #000000;
-        background-color: #115c83;
-    }
-    .messages .warning {
-        color: #000000;
-        background-color: #bd7913;
-    }
-</style>
 {% extends 'parent/base.html' %}
-{% block title %} register {% endblock %}
-{% load static %}
+{% block title %}پشتیبانی{% endblock %}
+
 {% block content %}
-	{% if messages %}
-        <ul class="messages">
-        {% for message in messages %}
-            <li class="{% if message.tags %}{{ message.tags }}{% endif %}">
-                {{ message }}
-            </li>
-        {% endfor %}
-        </ul>
-    {% endif  %}
- <section class="login">
-  <div class="container">
-   <div class="banner-content">
-      <form method="post" class="form-signin">
-           <div class="form-group">
-            {% csrf_token %}
-            {{ form.as_p }}
-           </div>
-           <button class="kafe-btn kafe-btn-mint btn-block" type="submit">ارسال پیام به پشتیبانی</button>
-           <br/>
-      </form>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="auth-icon mb-0"><i class="bi bi-headset"></i></div>
+                    <div>
+                        <h1 class="h4 mb-0">پشتیبانی</h1>
+                        <p class="text-muted small mb-0">پیشنهاد، انتقاد یا گزارش خود را برای ما بفرستید</p>
+                    </div>
+                </div>
 
-   </div><!--/. banner-content -->
-  </div><!-- /.container -->
-
- </section>
-	<script src="{% static 'js/jquery.min.js' %}"></script>
-	<script src="{% static 'js/bootstrap.min.js' %}"></script>
-	<script src="{% static 'js/base.js' %}"></script>
-	<script src="{% static 'plugins/slimscroll/jquery.slimscroll.js' %}"></script>
-	<script>
-	$('#Slim,#Slim2').slimScroll({
-	        height:"auto",
-			position: 'right',
-			railVisible: true,
-			alwaysVisible: true,
-			size:"8px",
-		});
-	</script>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=forms.name label="نام" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=forms.email label="ایمیل" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=forms.phone label="شماره تلفن" wrapper="mb-0" %}</div>
+                        <div class="col-md-6">{% include 'partials/form_field.html' with field=forms.subject label="موضوع" wrapper="mb-0" %}</div>
+                        <div class="col-12">{% include 'partials/form_field.html' with field=forms.message label="پیام" wrapper="mb-0" %}</div>
+                    </div>
+                    <button class="btn btn-primary mt-4 px-4" type="submit">ارسال پیام به پشتیبانی</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

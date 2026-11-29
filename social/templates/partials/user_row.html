@@ -1,0 +1,7 @@
+<a href="{% url 'social:user_detail' u.username %}" class="d-flex align-items-center gap-2 py-2 text-decoration-none text-body">
+    {% include 'partials/avatar.html' with u=u size='avatar' %}
+    <div class="lh-sm overflow-hidden">
+        <div class="fw-semibold text-truncate">{{ u.get_full_name|default:u.username }}</div>
+        <div class="small text-muted text-truncate">@{{ u.username }}</div>
+    </div>
+</a>

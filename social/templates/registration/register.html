@@ -1,22 +1,28 @@
-{% extends 'parent/base.html' %}
-{% block title %} register {% endblock %}
-{% load static %}
-{% block content %}
+{% extends 'parent/auth.html' %}
+{% block title %}ثبت‌نام{% endblock %}
+{% block auth_icon %}bi-person-plus{% endblock %}
+{% block auth_heading %}ساخت حساب کاربری{% endblock %}
+{% block auth_sub %}به شبکه اجتماعی ما بپیوندید{% endblock %}
 
- <section class="login">
-  <div class="container">
-   <div class="banner-content">
-      <form method="post" class="form-signin">
-           <div class="form-group">
-            {% csrf_token %}
-            {{ form.as_p }}
-           </div>
-           <button class="kafe-btn kafe-btn-mint btn-block">ثبت نام</button>
-           <br/>
-      </form>
+{% block auth_body %}
+<form method="post">
+    {% csrf_token %}
 
-   </div><!--/. banner-content -->
-  </div><!-- /.container -->
- </section>
+    {% include 'partials/form_field.html' with field=form.username label="نام کاربری" %}
 
+    <div class="row">
+        <div class="col-sm-6">{% include 'partials/form_field.html' with field=form.first_name label="نام" %}</div>
+        <div class="col-sm-6">{% include 'partials/form_field.html' with field=form.last_name label="نام خانوادگی" %}</div>
+    </div>
+
+    {% include 'partials/form_field.html' with field=form.phone label="شماره تلفن" %}
+    {% include 'partials/form_field.html' with field=form.password label="رمز عبور" %}
+    {% include 'partials/form_field.html' with field=form.password2 label="تکرار رمز عبور" %}
+
+    <button class="btn btn-primary btn-lg w-100" type="submit">ثبت‌نام</button>
+</form>
+{% endblock %}
+
+{% block auth_footer %}
+<a href="{% url 'social:login' %}" class="text-decoration-none">حساب کاربری دارید؟ وارد شوید</a>
 {% endblock %}

@@ -1,200 +1,81 @@
 {% extends 'parent/base.html' %}
-{% load thumbnail %}
-{% load static %}
-{% block title %} profile {% endblock %}
+{% block title %}پروفایل من{% endblock %}
 
 {% block content %}
+{% include 'partials/profile_header.html' with profile=user %}
 
-	<!-- ==============================================
-	 News Feed Section
-	 =============================================== -->
-	<section class="profile-two">
-		<div class="container-fluid">
-			<div class="row">
+<div class="row g-4 mt-1">
 
-				<div class="col-lg-3">
-					<aside id="leftsidebar" class="sidebar">
-						<ul class="list">
-							<li>
-								<div class="user-info">
-									<div class="image">
-										<a href="#">
-                                            {% if user.photo %}
-											<img src="{% thumbnail user.photo 500x500 crop="0,0" %}" class="img-responsive img-circle"
-												alt="User">
-                                            {% else %}
-                                                <img src="{% static 'images/profile/Avatar.png' %}" class="img-responsive img-circle"
-                                            {% endif %}
-											<span class="online-status online"></span>
-										</a>
-									</div>
-									<div class="detail">
-										<h4>{{ user.get_full_name }}</h4>
-										<small>{{user.username}}</small>
-									</div>
-									<div class="row">
-										<div class="col-12">
-											<a title="facebook" href="#" class=" waves-effect waves-block"><i
-													class="fab fa-facebook"></i></a>
-											<a title="twitter" href="#" class=" waves-effect waves-block"><i
-													class="fab fa-twitter"></i></a>
-											<a title="instagram" href="#" class=" waves-effect waves-block"><i
-													class="fab fa-instagram"></i></a>
-										</div>
-									</div>
-								</div>
-							</li>
-							<li>
-								<small class="text-muted"><a href="{% url 'social:user_detail' user.username %}">{{ user.user_posts.count }} پست</a> </small><br />
-								<small class="text-muted"><a href="{% url 'social:user_contact' user.username 'followers' %}">{{ user.followers.count }} دنبال کننده<em
-											class="fa fa-angle-left pull-left"></em></a> </small><br />
-								<small class="text-muted"><a href="{% url 'social:user_contact' user.username 'following' %}">{{ user.following.count }} نفر را دنبال می کند <em
-											class="fa fa-angle-left pull-left"></em></a> </small>
-								<hr>
-								<small class="text-muted">درباره: </small>
-								<p>{{ user.bio}}</p>
-								<hr>
-								<small class="text-muted">شغل : </small>
-								<p>{{ user.job }} </p>
-                                <hr>
-								<small class="text-muted">تاریخ تولد : </small>
-								<p>{{ user.date_of_birth|date:"Y/m/d"}} </p>
-								<hr>
-							</li>
-						</ul>
-					</aside>
-				</div>
-				<!--/ col-lg-3-->
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-posts" type="button" role="tab">
+                    <i class="bi bi-grid-3x3-gap me-1"></i>پست‌ها
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-saved" type="button" role="tab">
+                    <i class="bi bi-bookmark me-1"></i>ذخیره‌شده‌ها
+                </button>
+            </li>
+        </ul>
 
-				<div class="col-lg-6" style="background: #fff;">
-					<!--/ row -->
-
-					<div class="row">
-                    {% for my_post in my_posts %}
-						<div class="col-lg-6">
-							<a href="#myModal-{{ my_post.id }}" data-toggle="modal">
-								<div class="explorebox" style="background: linear-gradient( rgba(34,34,34,0.2), rgba(34,34,34,0.2)), url('{{my_post.images.first.image_file.url}}') no-repeat;
-					  background-size: cover;
-					  background-position: center center;
-					  -webkit-background-size: cover;
-					  -moz-background-size: cover;
-					  -o-background-size: cover;">
-									<div class="explore-top">
-										<div class="explore-like"><i class="fa fa-heart"></i> <span>{{ my_post.total_likes }}</span></div>
-										<div class="explore-circle pull-left"><span>{{ my_post.total_saves }}&nbsp;</span><i class="far fa-bookmark"></i></div>
-									</div>
-								</div>
-							</a>
-						</div>
-                        {% with post_id=my_post.id %}
-                        {% include 'partials/my-modal.html' %}
-                        {% endwith %}
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="tab-posts" role="tabpanel">
+                <div class="row g-2 g-md-3">
+                    {% for p in my_posts %}
+                    <div class="col-4">{% include 'partials/post_tile.html' with post=p manage=True %}</div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="empty-state">
+                            <i class="bi bi-camera display-4 text-muted"></i>
+                            <p class="my-3">هنوز پستی نگذاشته‌اید.</p>
+                            <a href="{% url 'social:create_post' %}" class="btn btn-primary">اولین پست را بسازید</a>
+                        </div>
+                    </div>
                     {% endfor %}
-					</div>
-					<!--/ row -->
+                </div>
+            </div>
 
-				</div>
-				<div class="col-lg-3">
-                    <div class="trending-box">
-						<div class="row">
-							<div class="col-lg-12">
-								<h4>اخرین فالوینگ ها</h4>
-							</div>
-						</div>
-					</div>
-					<div class="suggestion-box full-width">
-						<div class="suggestions-list">
-                            {% for flw in following|slice:"0:5" %}
-							<div class="suggestion-body">
-                            {% if flw.photo %}
-								<img class="img-responsive img-circle" src="{{ flw.photo.url}}" alt="">
-                            {% else %}
-                                <img class="img-responsive img-circle" src="{% static 'images/profile/Avatar.png' %}" alt="">
-                            {% endif %}
-								<div class="name-box">
-									<h4>{{ flw.get_full_name}}</h4>
-									<span>{{flw.username}}</span>
-								</div>
-{#								<span><i class="fa fa-plus"></i></span>#}
-							</div>
-                            {% endfor %}
-						</div>
-						<!--suggestions-list end-->
-					</div>
-
-                      <div class="trending-box">
-						<div class="row">
-							<div class="col-lg-12">
-								<h4>اخرین فالور ها</h4>
-							</div>
-						</div>
-					</div>
-					<div class="suggestion-box full-width">
-						<div class="suggestions-list">
-                            {% for follower in followers|slice:"0:5" %}
-							<div class="suggestion-body">
-                            {% if follower.photo %}
-								<img class="img-responsive img-circle" src="{{ follower.photo.url}}" alt="">
-                            {% else %}
-                                <img class="img-responsive img-circle" src="{% static 'images/profile/Avatar.png' %}" alt="">
-                            {% endif %}
-								<div class="name-box">
-									<h4>{{ follower.get_full_name}}</h4>
-									<span>{{ follower.username }}</span>
-								</div>
-{#								<span><i class="fa fa-plus"></i></span>#}
-							</div>
-                            {% endfor %}
-						</div>
-						<!--suggestions-list end-->
-					</div>
-
-					<div class="trending-box">
-						<div class="row">
-							<div class="col-lg-12">
-								<h4>پست‌های سیو شده شما</h4>
-							</div>
-						</div>
-					</div>
-
-					<div class="trending-box">
-                        {% for post in saved_posts %}
-						<div class="row">
-                        	{% if forloop.counter0|divisibleby:2 %}
-							<div class="col-lg-6">
-								<a href="{{post.get_absolute_url}}"><img src="{{post.images.first.image_file.url}}" class="img-responsive" alt="Image" /></a>
-							</div>
-                            {% else %}
-							<div class="col-lg-6">
-								<a href="{{post.get_absolute_url}}"><img src="{{post.images.first.image_file.url}}" class="img-responsive" alt="Image" /></a>
-							</div>
-                        {% endif %}
-						</div>
-                        {% endfor %}
-
-					</div>
-			</div>
-
-		</div>
+            <div class="tab-pane fade" id="tab-saved" role="tabpanel">
+                <div class="row g-2 g-md-3">
+                    {% for p in saved_posts %}
+                    <div class="col-4">{% include 'partials/post_tile.html' with post=p %}</div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="empty-state">
+                            <i class="bi bi-bookmark display-4 text-muted"></i>
+                            <p class="mt-3 mb-0">پست ذخیره‌شده‌ای ندارید.</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
-	</section>
+    </div>
 
+    <aside class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h2 class="h6 mb-2">آخرین دنبال‌کننده‌ها</h2>
+                {% for u in followers|slice:"0:5" %}
+                    {% include 'partials/user_row.html' %}
+                {% empty %}
+                    <p class="small text-muted mb-0">هنوز کسی شما را دنبال نکرده است.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h6 mb-2">آخرین دنبال‌شونده‌ها</h2>
+                {% for u in following|slice:"0:5" %}
+                    {% include 'partials/user_row.html' %}
+                {% empty %}
+                    <p class="small text-muted mb-0">هنوز کسی را دنبال نکرده‌اید.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
 
-	<!-- ==============================================
-	 Scripts
-	 =============================================== -->
-	<script src="{% static 'js/jquery.min.js' %}"></script>
-	<script src="{% static 'js/bootstrap.min.js' %}"></script>
-	<script src="{% static 'js/base.js' %}"></script>
-	<script src="{% static 'plugins/slimscroll/jquery.slimscroll.js' %}"></script>
-	<script>
-	$('#Slim,#Slim2').slimScroll({
-	        height:"auto",
-			position: 'right',
-			railVisible: true,
-			alwaysVisible: true,
-			size:"8px",
-		});
-	</script>
-
+</div>
 {% endblock %}
