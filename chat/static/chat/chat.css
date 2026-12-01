@@ -1,0 +1,62 @@
+/* چت: حباب پیام، وضعیت اتصال (RTL) */
+
+.chat-card { overflow: hidden; }
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    height: 58vh;
+    min-height: 320px;
+    padding: 1rem;
+    overflow-y: auto;
+    background: #f9fafb;
+}
+
+.chat-empty {
+    margin: auto;
+    color: #9ca3af;
+    text-align: center;
+}
+
+.msg { display: flex; }
+/* در RTL، start یعنی سمت راست */
+.msg.mine  { justify-content: flex-start; }
+.msg.other { justify-content: flex-end; }
+
+.bubble {
+    max-width: 78%;
+    padding: .5rem .8rem;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    word-break: break-word;
+}
+.msg.mine .bubble {
+    background: var(--social-primary);
+    color: #fff;
+    border-end-start-radius: .25rem;
+}
+.msg.other .bubble {
+    background: #fff;
+    color: var(--social-text);
+    border-end-end-radius: .25rem;
+}
+
+.bubble-text { white-space: pre-wrap; }
+.bubble-time {
+    margin-top: .15rem;
+    font-size: .7rem;
+    opacity: .7;
+    text-align: end;
+}
+
+/* نقطه‌ی وضعیت اتصال */
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+.status-dot.connecting { background: #f59e0b; }
+.status-dot.online     { background: #22c55e; }
+.status-dot.offline    { background: #ef4444; }

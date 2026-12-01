@@ -1,0 +1,9 @@
+{% extends 'parent/auth.html' %}
+{% block title %}دسترسی ندارید{% endblock %}
+{% block auth_icon %}bi-lock{% endblock %}
+{% block auth_heading %}امکان چت وجود ندارد{% endblock %}
+{% block auth_sub %}برای چت با {{ user.username }} باید او را دنبال کنید.{% endblock %}
+
+{% block auth_body %}
+<a href="{% url 'social:user_detail' user.username %}" class="btn btn-primary btn-lg w-100">رفتن به پروفایل</a>
+{% endblock %}
