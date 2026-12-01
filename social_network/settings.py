@@ -35,6 +35,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'social.apps.SocialConfig',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -44,7 +45,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'taggit',
     'easy_thumbnails',
-    'debug_toolbar'
+    'debug_toolbar',
+    'chat',
+    'channels',
 ]
 
 MIDDLEWARE = [
@@ -169,3 +172,11 @@ ABSOLUTE_URL_OVERRIDES = {
 INTERNAL_IPS = [
     '127.0.0.1',
 ]
+
+ASGI_APPLICATION = 'social_network.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    }
+}
