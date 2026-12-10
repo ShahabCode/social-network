@@ -18,7 +18,7 @@ from django.contrib import messages
 
 def log_out(request):
     logout(request)
-    return HttpResponse("شما خارج شدید")
+    return redirect('social:login')
 
 
 def profile(request):
@@ -71,10 +71,15 @@ def ticket(request):
         form = TicketForm(request.POST)
         if form.is_valid():
             cd = form.cleaned_data
+            Ticket.objects.create(
+                user=request.user if request.user.is_authenticated else None, **cd)
             message = f"{cd['name']}\n{cd['email']}\n{cd['phone']}\n\n{cd['message']}"
-            send_mail(cd['subject'], message, 'socialnetwork.shahab.dev@gmail.com', ['shanixhunt@gmail.com'],
-                      fail_silently=False)
-            messages.success(request, "ایمیل شما ارسال شد")
+            try:
+                send_mail(cd['subject'], message, 'socialnetwork.shahab.dev@gmail.com',
+                          ['shanixhunt@gmail.com'], fail_silently=False)
+            except Exception:
+                pass  # تیکت ذخیره شده؛ خطای ایمیل نباید کاربر را ناکام بگذارد
+            messages.success(request, "تیکت شما ثبت شد")
     else:
         form = TicketForm()
     return render(request, "forms/ticket.html", {'forms': form})
