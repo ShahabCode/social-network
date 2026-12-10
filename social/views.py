@@ -179,7 +179,7 @@ def post_comment(request, post_id):
 
 @login_required
 def delete_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(Post, id=post_id, author=request.user)
     if request.method == "POST":
         post.delete()
         return redirect('social:profile')
@@ -189,7 +189,7 @@ def delete_post(request, post_id):
 
 @login_required
 def edit_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
+    post = get_object_or_404(Post, id=post_id, author=request.user)
     if request.method == "POST":
         form = CreatePostForm(request.POST, request.FILES, instance=post)
         if form.is_valid():
