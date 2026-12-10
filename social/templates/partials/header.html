@@ -26,7 +26,8 @@
                        href="{% url 'social:create_post' %}" title="پست جدید"><i class="bi bi-plus-square"></i></a>
                     <a class="nav-link-icon d-none d-lg-flex {% if url_name == 'user_list' %}active{% endif %}"
                        href="{% url 'social:user_list' %}" title="کاربران"><i class="bi bi-people"></i></a>
-                    <span class="nav-link-icon d-none d-lg-flex disabled" title="چت (به‌زودی)"><i class="bi bi-chat-dots"></i></span>
+                    <a class="nav-link-icon d-none d-lg-flex position-relative {% if url_name == 'inbox' or url_name == 'chat_view' %}active{% endif %}"
+                       href="{% url 'chat:inbox' %}" title="پیام‌ها"><i class="bi bi-chat-dots"></i>{% include 'partials/unread_badge.html' %}</a>
 
                     <div class="dropdown ms-1">
                         <a href="#" class="d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false" aria-label="منوی کاربر">
@@ -61,3 +62,29 @@
     </nav>
 </header>
 {% endwith %}
+
+{% if request.user.is_authenticated %}
+<script>
+/* هر ۳۰ ثانیه تعداد پیام‌های خوانده‌نشده را تازه می‌کند (همه‌ی badgeها) */
+(function () {
+    var url = "{% url 'chat:unread_count' %}";
+    function paint(n) {
+        document.querySelectorAll('[data-unread-badge]').forEach(function (b) {
+            if (n > 0) { b.textContent = n > 99 ? '99+' : n; b.classList.remove('d-none'); }
+            else { b.classList.add('d-none'); }
+        });
+    }
+    function poll() {
+        if (document.hidden) return;
+        fetch(url, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d) paint(d.count); })
+            .catch(function () {});
+    }
+    poll();                                        // بلافاصله بعد از لود
+    setInterval(poll, 10000);                      // هر ۱۰ ثانیه
+    document.addEventListener('visibilitychange', poll);  // وقتی به تب برگشتی
+    window.addEventListener('focus', poll);
+})();
+</script>
+{% endif %}

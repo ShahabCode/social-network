@@ -15,6 +15,23 @@
     var myId = JSON.parse(document.getElementById('chat-my-id').textContent);
     var initial = JSON.parse(document.getElementById('chat-history').textContent);
 
+    var readUrl = messagesEl.dataset.readUrl;
+
+    function getCookie(name) {
+        var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+        return m ? decodeURIComponent(m[1]) : '';
+    }
+
+    // پیام تازه‌ی طرف مقابل وقتی صفحه بازه: خوانده‌شده حسابش کن تا badge الکی نمونه
+    function markRead() {
+        if (!readUrl) return;
+        fetch(readUrl, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') },
+            credentials: 'same-origin'
+        }).catch(function () {});
+    }
+
     var socket = null;
     var attempts = 0;
     var MAX_ATTEMPTS = 8;
@@ -92,7 +109,9 @@
 
         socket.onmessage = function (e) {
             try {
-                addMessage(JSON.parse(e.data));
+                var msg = JSON.parse(e.data);
+                addMessage(msg);
+                if (Number(msg.sender_id) !== Number(myId)) markRead();
             } catch (err) { /* پیام نامعتبر نادیده گرفته میشه */ }
         };
 

@@ -17,10 +17,11 @@
             <span class="create-circle"><i class="bi bi-plus-lg"></i></span>
         </a>
 
-        <span class="disabled" title="به‌زودی">
+        <a href="{% url 'chat:inbox' %}" class="position-relative {% if url_name == 'inbox' or url_name == 'chat_view' %}active{% endif %}">
             <i class="bi bi-chat-dots"></i>
             <span>پیام</span>
-        </span>
+            {% include 'partials/unread_badge.html' %}
+        </a>
 
         <a href="{% url 'social:profile' %}" class="{% if url_name == 'profile' %}active{% endif %}">
             <i class="bi bi-person"></i>

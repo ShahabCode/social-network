@@ -26,7 +26,7 @@
                 <span id="chat-status" class="status-dot connecting" aria-hidden="true"></span>
             </div>
 
-            <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+            <div id="chat-messages" class="chat-messages" aria-live="polite" data-read-url="{% url 'chat:mark_read' other.username %}"></div>
 
             <form id="chat-form" class="border-top p-3" autocomplete="off">
                 <div class="input-group">
@@ -49,5 +49,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'chat/chat.js' %}?v=1"></script>
+<script src="{% static 'chat/chat.js' %}?v=2"></script>
 {% endblock %}
