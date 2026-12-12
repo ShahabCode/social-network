@@ -76,6 +76,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'chat.context_processors.unread_messages',
             ],
         },
     },
@@ -190,3 +191,7 @@ CHANNEL_LAYERS = {
 LANGUAGE_CODE = 'fa'
 TIME_ZONE = 'Asia/Tehran'
 LOGOUT_REDIRECT_URL = 'social:login'
+
+import sys
+if 'test' in sys.argv:
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
