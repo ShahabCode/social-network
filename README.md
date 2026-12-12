@@ -23,6 +23,7 @@
 - [Project Structure](#-project-structure)
 - [Getting Started with Docker](#-getting-started-with-docker)
 - [Running Without Docker](#-running-without-docker)
+- [Running Tests](#-running-tests)
 - [Configuration](#-configuration)
 - [Main Routes](#-main-routes)
 - [How the Chat Works](#-how-the-chat-works)
@@ -40,41 +41,60 @@ Add your screenshots to docs/screenshots/ and uncomment this section.
 ## ✨ Features
  
 ### 👤 Accounts
-- Custom user model with phone number, bio, job, birth date, and profile photo
-- Log in with **username or phone number** (custom authentication backend)
-- Registration, profile editing, password change, and password reset by email
+ 
+| Feature | Details |
+|---|---|
+| Custom user model | Phone number, bio, job, birth date, and profile photo |
+| Flexible login | Log in with **username or phone number** (custom authentication backend) |
+| Account management | Registration, profile editing, password change, and password reset by email |
  
 ### 🖼️ Social
-- Photo posts with up to 2 images per post (automatically resized and cropped), plus tags
-- **Like** and **save** posts without a page reload (`fetch` + CSRF)
-- Comments and similar posts based on shared tags
-- Follow / unfollow system
-- Search with **PostgreSQL trigram similarity** across post descriptions and tags
-- Infinite-scroll feed
-- Profile pages with *Posts* and *Saved* tabs
-- Support ticket form: tickets are saved in the database (and also emailed to the admin)
+ 
+| Feature | Details |
+|---|---|
+| Photo posts | Up to 2 images per post (automatically resized and cropped), plus tags |
+| Likes and saves | Like and save posts without a page reload (`fetch` + CSRF) |
+| Comments | Comments on posts, and similar posts based on shared tags |
+| Follow system | Follow / unfollow users |
+| Search | **PostgreSQL trigram similarity** across post descriptions and tags |
+| Feed | Infinite scroll |
+| Profile pages | *Posts* and *Saved* tabs |
+| Support tickets | Tickets are saved in the database (and also emailed to the admin) |
  
 ### 💬 Real-time chat
-- One-to-one chat over **WebSocket** (Django Channels)
-- Messages are saved in the database, and the last 50 are loaded when a chat opens
-- Only users you follow can be chatted with
-- **Inbox page** with the last message of every conversation
-- **Unread message badge** next to the message icon in the header and the mobile navigation bar
-- Message bubbles, connection status indicator, and automatic reconnect
-- XSS-safe rendering (`textContent`) and data passed to JS with `json_script`
+ 
+| Feature | Details |
+|---|---|
+| One-to-one chat | Over **WebSocket** (Django Channels) |
+| History | Messages are saved in the database, and the last 50 are loaded when a chat opens |
+| Access rule | Only users you follow can be chatted with |
+| Inbox | A page with the last message of every conversation |
+| Unread badge | Shown next to the message icon in the header and the mobile navigation bar |
+| Chat UI | Message bubbles, connection status indicator, and automatic reconnect |
+| Safe rendering | XSS-safe rendering (`textContent`) and data passed to JS with `json_script` |
  
 ### 🛠️ Admin panel
-- Fully localized to **Persian** (RTL)
-- Manage users, posts, comments, messages, and **support tickets** (status, filters, search, bulk actions)
+ 
+| Feature | Details |
+|---|---|
+| Localization | Fully localized to **Persian** (RTL) |
+| Management | Users, posts, comments, messages, and support tickets (status, filters, search, bulk actions) |
  
 ### 🎨 Frontend
-- **Bootstrap 5.3 RTL**, **Bootstrap Icons**, and the **Vazirmatn** font, all served locally (no CDN)
-- Responsive layout with a bottom navigation bar on mobile
-- Vanilla JavaScript only, no jQuery
  
-### 🐳 DevOps
-- One-command setup with **Docker Compose** (Django app + PostgreSQL)
-- Configuration through environment variables
+| Feature | Details |
+|---|---|
+| Design system | **Bootstrap 5.3 RTL**, **Bootstrap Icons**, and the **Vazirmatn** font, all served locally (no CDN) |
+| Responsive layout | Bottom navigation bar on mobile |
+| JavaScript | Vanilla JavaScript only, no jQuery |
+ 
+### 🐳 DevOps and quality
+ 
+| Feature | Details |
+|---|---|
+| Docker | One-command setup with Docker Compose (Django app + PostgreSQL) |
+| Configuration | Environment variables |
+| Automated tests | 233 tests for both apps (models, URLs, forms, views, admin, WebSocket consumer) |
  
 ## 🧰 Tech Stack
  
@@ -88,6 +108,7 @@ Add your screenshots to docs/screenshots/ and uncomment this section.
 | Tags | django-taggit |
 | Static files | WhiteNoise |
 | Containers | Docker, Docker Compose |
+| Testing | Django `TestCase`, Channels `WebsocketCommunicator` |
 | Dev tools | django-debug-toolbar, python-dotenv |
  
 ## 🏗️ Architecture
@@ -140,12 +161,14 @@ social-network/
 │   ├── views.py               # inbox, chat page, mark-read, unread count
 │   ├── context_processors.py  # unread count for the header badge
 │   ├── urls.py
+│   ├── tests.py               # model, view, inbox, admin, WebSocket tests
 │   ├── templates/chat/        # chat.html, inbox.html, access_denied.html
 │   └── static/chat/           # chat.css, chat.js
 ├── social/                    # Main app
 │   ├── models.py              # User, Post, Image, Comment, Contact, Ticket
 │   ├── views.py, forms.py, urls.py
 │   ├── admin.py               # Persian admin, tickets
+│   ├── tests.py               # model, form, view, template tag, admin tests
 │   ├── authentication.py      # Login with username or phone
 │   ├── templatetags/          # bs_field, fa_num, ...
 │   ├── templates/             # parent, partials, social, user, forms, registration
@@ -288,6 +311,33 @@ python manage.py runserver
 Open http://127.0.0.1:8000/. Because `daphne` is the first entry in `INSTALLED_APPS`, `runserver` starts an ASGI server and WebSocket works out of the box.
  
 To try the chat, create two users, make them follow each other, and open a chat from one profile in a normal window and from the other in a private window.
+ 
+## 🧪 Running Tests
+ 
+The project has **233 tests**: 166 in `social/tests.py` and 67 in `chat/tests.py`.
+ 
+```bash
+python manage.py test                 # all tests
+python manage.py test chat            # one app
+python manage.py test social.tests.PostSearchViewTests   # one class
+python manage.py test --keepdb        # reuse the test database (faster reruns)
+```
+ 
+With Docker:
+ 
+```bash
+docker compose exec web python manage.py test
+```
+ 
+| App | What is covered |
+|---|---|
+| `social` | Models, URL names, forms and validation, phone-or-username login, registration, profile editing, posts (create, edit, delete, pagination, tags, similar posts), search, comments, like / save / follow AJAX endpoints, support tickets, template tags, Persian admin and admin actions |
+| `chat` | `Message` model, unread-count context processor, chat page access rules, history (order and limit of 50), inbox, mark-as-read, unread-count endpoint, admin, `ChatConsumer` over WebSocket, and the full `asgi.py` routing (session auth and origin check) |
+ 
+> **Notes**
+> - PostgreSQL is required. The database user must be allowed to create databases (`ALTER USER social_admin CREATEDB;`), because Django creates a temporary `test_*` database.
+> - The search tests enable the `pg_trgm` extension in the test database automatically.
+> - WebSocket tests use `TransactionTestCase` because the consumer talks to the database from another thread.
  
 ## ⚙️ Configuration
  
